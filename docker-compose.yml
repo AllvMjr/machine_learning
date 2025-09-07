@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  ml-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ml-gpu-env:latest
+    container_name: ml-gpu-container
+    
+    # Configurações de GPU
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    
+    # Runtime NVIDIA para Docker
+    runtime: nvidia
+    
+    # Variáveis de ambiente
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - CUDA_VISIBLE_DEVICES=0
+      - JUPYTER_ENABLE_LAB=yes
+      - PYTHONPATH=/workspace
+    
+    # Volumes - mapear pasta atual para o container
+    volumes:
+      - .:/workspace
+      - jupyter-config:/root/.jupyter
+      - cache:/root/.cache
+      - venv-data:/opt/venv
+    
+    # Portas
+    ports:
+      - "8888:8888"  # Jupyter
+      - "6006:6006"  # TensorBoard
+      - "5000:5000"  # MLflow
+      - "8501:8501"  # Streamlit (opcional)
+    
+    # Configuração de rede
+    networks:
+      - ml-network
+    
+    # Manter container rodando
+    stdin_open: true
+    tty: true
+    
+    # Comando inicial (pode ser sobrescrito)
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''
+    # CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "postgresql://user:password@host:port/database", "--default-artifact-root", "s3://my-mlflow-artifacts"]
+    # Configurações de memória compartilhada (importante para DataLoaders)
+    shm_size: '16gb'
+    
+    # Restart policy
+    restart: unless-stopped
+
+# Volumes nomeados para persistência
+volumes:
+  jupyter-config:
+    driver: local
+  cache:
+    driver: local
+  venv-data:
+    driver: local
+
+# Rede customizada
+networks:
+  ml-network:
+    driver: bridge

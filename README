@@ -1,0 +1,249 @@
+# Container ML GPU - Claude
+
+Container Docker otimizado para Machine Learning com suporte completo a GPU NVIDIA, baseado em CUDA 12.8 e Ubuntu 22.04.
+
+## 📋 Pré-requisitos
+
+### No Windows:
+
+1. **Docker Desktop for Windows** instalado e rodando
+2. **NVIDIA GPU** compatível (GTX 10xx series ou mais nova)
+3. **Drivers NVIDIA** atualizados (versão 450.80.02 ou superior)
+4. **NVIDIA Container Toolkit** instalado
+
+### Instalação do NVIDIA Container Toolkit no Windows:
+
+```bash
+# Via PowerShell (como Administrador)
+# Instalar usando WSL2
+wsl --install
+wsl --set-default-version 2
+
+# No WSL2, instalar o NVIDIA Container Toolkit
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+  sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+sudo apt-get update
+sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+## 🚀 Como usar
+
+### 1. Preparar estrutura de pastas
+
+Crie a seguinte estrutura na pasta onde colocará o Dockerfile:
+
+```
+projeto-ml/
+├── Dockerfile
+├── build-container.bat
+├── run-container.bat
+├── run-jupyter.bat
+├── test-gpu.bat
+├── clean-containers.bat
+├── data/          # Seus datasets
+├── models/        # Modelos salvos
+├── notebooks/     # Jupyter notebooks
+└── scripts/       # Scripts Python
+```
+
+### 2. Construir o container
+
+Execute o script `build-container.bat` ou use o comando:
+
+```batch
+docker build -t ml-gpu-container-claude .
+```
+
+### 3. Executar o container
+
+#### Modo interativo (terminal):
+```batch
+# Execute o script
+run-container.bat
+
+# Ou comando direto:
+docker run -it --rm --name ml-gpu-container-claude --gpus all -v "%cd%:/workspace" -p 8888:8888 ml-gpu-container-claude
+```
+
+#### Modo Jupyter Lab:
+```batch
+# Execute o script
+run-jupyter.bat
+
+# Acesse: http://localhost:8888
+```
+
+### 4. Testar GPU
+
+Execute `test-gpu.bat` para verificar se a GPU está funcionando corretamente.
+
+## 📦 Pacotes instalados
+
+### Deep Learning Frameworks:
+- **PyTorch 2.x** com suporte CUDA 12.1
+- **TensorFlow 2.16.2** com suporte GPU
+- **Transformers 4.42.4** (Hugging Face)
+- **Diffusers 0.30.0**
+- **XFormers 0.0.27**
+
+### Machine Learning:
+- **Scikit-learn 1.5.1**
+- **XGBoost 2.1.1**
+- **LightGBM 4.5.0**
+- **CatBoost 1.2.5**
+- **Optuna 3.6.1** (otimização de hiperparâmetros)
+
+### Visão Computacional:
+- **OpenCV 4.10.0**
+- **Pillow 10.4.0**
+- **Scikit-image 0.24.0**
+- **Albumentations 1.4.15**
+
+### Análise de Dados:
+- **NumPy 1.26.4**
+- **Pandas 2.2.2**
+- **SciPy 1.14.1**
+- **Matplotlib 3.8.4**
+- **Seaborn 0.13.2**
+- **Plotly 5.20.0**
+
+### Desenvolvimento:
+- **Jupyter Lab 4.2.5**
+- **FastAPI 0.112.2**
+- **Streamlit 1.37.1**
+- **Gradio 4.44.0**
+
+### Monitoramento:
+- **Weights & Biases (wandb) 0.17.7**
+- **TensorBoard 2.16.2**
+- **MLflow 2.15.1**
+
+## 🔧 Configuração
+
+### Portas expostas:
+- **8888**: Jupyter Lab
+- **6006**: TensorBoard
+- **8501**: Streamlit
+- **7860**: Gradio
+
+### Volumes montados:
+- `/workspace`: Diretório atual do projeto
+- `/data`: Pasta para datasets
+- `/models`: Pasta para modelos salvos
+- `/notebooks`: Pasta para Jupyter notebooks
+
+### Variáveis de ambiente:
+- `PYTHON_VERSION=3.11`
+- `VIRTUAL_ENV=/opt/venv`
+- `CUDA_VERSION=12.8.0`
+
+## 🧪 Exemplos de uso
+
+### Teste básico PyTorch:
+```python
+import torch
+
+# Verificar CUDA
+print(f"CUDA disponível: {torch.cuda.is_available()}")
+print(f"Número de GPUs: {torch.cuda.device_count()}")
+
+# Criar tensor na GPU
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+x = torch.randn(1000, 1000, device=device)
+y = torch.randn(1000, 1000, device=device)
+z = torch.matmul(x, y)
+print(f"Operação concluída em: {device}")
+```
+
+### Teste básico TensorFlow:
+```python
+import tensorflow as tf
+
+# Verificar GPUs
+print("GPUs disponíveis:", tf.config.list_physical_devices('GPU'))
+
+# Teste simples
+with tf.device('/GPU:0'):
+    a = tf.constant([[1.0, 2.0], [3.0, 4.0]])
+    b = tf.constant([[1.0, 1.0], [0.0, 1.0]])
+    c = tf.matmul(a, b)
+    print("Resultado:", c)
+```
+
+## 🛠️ Comandos úteis
+
+### Entrar no container em execução:
+```batch
+docker exec -it ml-gpu-container-claude bash
+```
+
+### Ver logs do container:
+```batch
+docker logs ml-gpu-container-claude
+```
+
+### Parar o container:
+```batch
+docker stop ml-gpu-container-claude
+```
+
+### Remover container e imagem:
+```batch
+clean-containers.bat
+```
+
+## 🐛 Solução de problemas
+
+### GPU não detectada:
+1. Verifique se os drivers NVIDIA estão atualizados
+2. Confirme se o NVIDIA Container Toolkit está instalado
+3. Reinicie o Docker Desktop
+4. Execute `test-gpu.bat` para diagnóstico
+
+### Erro de memória:
+- Ajuste o limite de memória do Docker Desktop
+- Monitore uso de VRAM com `nvidia-smi`
+
+### Container não inicia:
+1. Verifique se o Docker está rodando
+2. Confirme se a imagem foi construída corretamente
+3. Verifique logs com `docker logs`
+
+## 📈 Monitoramento
+
+### Ver uso da GPU:
+```batch
+# No container
+nvidia-smi
+
+# No host Windows (se aplicável)
+nvidia-smi
+```
+
+### Monitorar recursos:
+```batch
+docker stats ml-gpu-container-claude
+```
+
+## 🔄 Atualizações
+
+Para atualizar o container:
+1. Execute `clean-containers.bat`
+2. Execute `build-container.bat`
+3. Teste com `test-gpu.bat`
+
+## 📞 Suporte
+
+Se encontrar problemas:
+1. Verifique os logs do container
+2. Confirme pré-requisitos
+3. Teste com uma GPU simples primeiro
+4. Consulte documentação oficial do Docker e NVIDIA
+
+---
+
+**Nota**: Este container foi otimizado para desenvolvimento e experimentação em Machine Learning com GPU no Windows.
