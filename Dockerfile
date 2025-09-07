@@ -125,6 +125,34 @@ RUN pip install \
     streamlit==1.37.1 \
     gradio==4.44.0
 
+# Instalar pacotes curso
+RUN pip install \
+    openai==1.106.0 \
+    langchain==0.3.27 \
+    langchain-community \
+    langchain-core \
+    langchain-openai \
+    faiss-cpu==1.12.0 \
+    pypdf==6.0.0 \
+    yellowbrick==1.5 \
+    mlxtend==0.23.0 \
+    h2o==3.46.0.7 \
+    imblearn \
+    numba==0.61.2 \
+    opencv-contrib-python==4.12.0.88 \
+    lime==0.2.0.1 \
+    interpret==0.7.2 \
+    eli5==0.16.0 \
+    shap==0.48.0 \
+    google.generativeai==0.8.5 \
+    hf_xet==1.1.3 \
+    openai-whisper==20250625 \
+    duckduckgo-search==8.1.1 \
+    pmdarima==2.0.4 \
+    pygad==3.5.0 \
+    scikit-fuzzy==0.5.0 
+
+
 # Criar diretórios de trabalho
 RUN mkdir -p /workspace /data /models /notebooks /scripts
 
